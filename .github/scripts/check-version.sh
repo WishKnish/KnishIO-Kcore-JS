@@ -26,8 +26,19 @@ collect() {
 }
 
 # --- version sources for this repo ------------------------------------------------------
+# The package version is the version of the kcore it bundles, so the loader constant, the
+# type declaration, the kcore pin file and the README must all name the same version.
 collect "package.json version" \
   "$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json | head -1)"
+collect "index.cjs KCORE_VERSION" \
+  "$(sed -n "s/^const KCORE_VERSION = '\([^']*\)'.*/\1/p" index.cjs | head -1)"
+collect "index.d.ts kcoreVersion" \
+  "$(sed -n "s/^export declare const kcoreVersion: '\([^']*\)'.*/\1/p" index.d.ts | head -1)"
+collect "scripts/kcore-pins.json version" \
+  "$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' scripts/kcore-pins.json | head -1)"
+# shellcheck disable=SC2016  # the backticks are literal Markdown, not command substitution
+collect "README.md kcore version" \
+  "$(sed -n 's/^| `backend`.*what loaded; kcore `\([^`]*\)`.*/\1/p' README.md | head -1)"
 # -----------------------------------------------------------------------------------------
 
 mismatches=()

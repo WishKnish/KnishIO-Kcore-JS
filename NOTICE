@@ -1,0 +1,17 @@
+Knish.IO Crypto Core for Node.js (@wishknish/knishio-kcore)
+Copyright (C) 2026 WishKnish Corp.
+
+This software is licensed under the GNU General Public License, version 3 or
+(at your option) any later version (GPL-3.0-or-later); see LICENSE.
+
+WishKnish Corp. is preparing a commercial licence for use in proprietary
+products.
+
+Third-party components
+----------------------
+
+mlkem-native (compiled into the bundled kcore from its git submodule external/mlkem-native)
+  Licence: Apache-2.0 OR ISC OR MIT; see LICENSE-mlkem-native.
+
+mldsa-native (compiled into the bundled kcore from its git submodule external/mldsa-native)
+  Licence: Apache-2.0 OR ISC OR MIT; see LICENSE-mldsa-native.
