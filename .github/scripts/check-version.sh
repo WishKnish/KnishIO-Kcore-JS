@@ -68,6 +68,15 @@ if [[ -n "$expected" ]]; then
   done
 fi
 
+# A kcore package fetched with `fetch-kcore.mjs --from-dir` (an unpublished kcore) leaves
+# vendor/<target>/UNPINNED: whatever is built from it must not be released.
+shopt -s nullglob
+unpinned=(vendor/*/UNPINNED)
+shopt -u nullglob
+if [[ ${#unpinned[@]} -gt 0 ]]; then
+  mismatches+=("unpinned kcore package(s), fetched with --from-dir: ${unpinned[*]} — pin the published release in scripts/kcore-pins.json and run scripts/fetch-kcore.mjs without --from-dir")
+fi
+
 for i in "${!names[@]}"; do
   printf '  %-34s %s\n' "${names[$i]}" "${values[$i]:-<unparsed>}"
 done

@@ -60,6 +60,13 @@ jobs:
       - name: Fetch kcore (sha256-pinned Release packages)
         run: node scripts/fetch-kcore.mjs linux-x64-gnu linux-arm64-gnu linux-x64-musl linux-arm64-musl windows-x64 wasm32
 
+      # Fails while any vendor/<target>/UNPINNED exists (a fetch with --from-dir), so nothing built
+      # from an unpinned kcore package reaches the pack job.
+      - name: Version gate (no unpinned kcore package)
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/check-version.sh "$VERSION"
+
       - name: Build the addons
         run: |
           set -euo pipefail
@@ -97,6 +104,11 @@ jobs:
 
       - name: Fetch kcore (sha256-pinned Release package)
         run: node scripts/fetch-kcore.mjs darwin-universal
+
+      - name: Version gate (no unpinned kcore package)
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/check-version.sh "$VERSION"
 
       - name: Build the addon and check minos
         run: |

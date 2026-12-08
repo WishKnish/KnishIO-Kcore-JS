@@ -10,6 +10,8 @@
 #   darwin-universal   Xcode clang, arm64 + x86_64, macOS >= 11 (macOS hosts only)
 # Only the Node-API entry points are exported: kcore.h gives kcore_* default visibility, so the static
 # library's symbols are hidden explicitly (src/addon.map on ELF, -exported_symbol on Mach-O).
+# Since kcore 0.5.0 the static archives carry a trimmed OpenSSL libcrypto (AES-256-GCM), which needs
+# libpthread on glibc targets and advapi32/user32 on Windows.
 # Prints "BUILD ok <target> <file>" or "BUILD FAIL <reason>".
 set -euo pipefail
 
@@ -29,19 +31,19 @@ mkdir -p "prebuilds/$target" build
 cflags=(-std=c11 -O2 -Wall -Wextra -Werror -fvisibility=hidden -DNAPI_VERSION=8
         -I "$headers/include" -I "vendor/$target/include")
 
-zig_linux() { # <zig target> <mcpu>
+zig_linux() { # <zig target> <mcpu> [extra libraries]
     zig cc -target "$1" -mcpu="$2" -shared -fPIC -s -Wl,-z,undefs -Wl,--version-script=src/addon.map \
-        "${cflags[@]}" src/kcore_napi.c "vendor/$target/lib/libkcore.a" -o "$out"
+        "${cflags[@]}" src/kcore_napi.c "vendor/$target/lib/libkcore.a" "${@:3}" -o "$out"
 }
 
 case "$target" in
-linux-x64-gnu) zig_linux x86_64-linux-gnu.2.17 x86_64 ;;
-linux-arm64-gnu) zig_linux aarch64-linux-gnu.2.17 cortex_a72 ;;
+linux-x64-gnu) zig_linux x86_64-linux-gnu.2.17 x86_64 -lpthread ;;
+linux-arm64-gnu) zig_linux aarch64-linux-gnu.2.17 cortex_a72 -lpthread ;;
 linux-x64-musl) zig_linux x86_64-linux-musl x86_64 ;;
 linux-arm64-musl) zig_linux aarch64-linux-musl cortex_a72 ;;
 windows-x64)
     zig cc -target x86_64-windows-gnu -mcpu=x86_64 -shared -s -DKCORE_STATIC "${cflags[@]}" \
-        src/kcore_napi.c vendor/windows-x64/lib/libkcore_static.a -o "$out"
+        src/kcore_napi.c vendor/windows-x64/lib/libkcore_static.a -ladvapi32 -luser32 -o "$out"
     # zig also writes import libraries next to the DLL; the package ships only the .node.
     rm -f "prebuilds/$target"/*.lib "prebuilds/$target"/*.pdb
     ;;

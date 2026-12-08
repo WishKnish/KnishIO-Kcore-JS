@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // check-pack.mjs <tgz>: the npm tarball must hold exactly the shipped files (the loaders, the types,
-// kcore.wasm, one kcore.node per target, LICENSE/LICENSE-mlkem-native/README/CHANGELOG and
-// package.json) and nothing else.
+// kcore.wasm, one kcore.node per target, LICENSE, the third-party licences of what the binaries contain
+// (LICENSE-mlkem-native, LICENSE-mldsa-native, LICENSE-openssl.txt for the prebuilds, LICENSE-bearssl for
+// kcore.wasm), NOTICE, README, CHANGELOG and package.json) and nothing else.
 // Prints "PACK ok <n> files" or "PACK FAIL missing=<...> extra=<...>" and exits 1.
 import { execFileSync } from 'node:child_process'
 
 const TARGETS = ['linux-x64-gnu', 'linux-arm64-gnu', 'linux-x64-musl', 'linux-arm64-musl', 'darwin-universal', 'windows-x64']
 const expected = new Set([
-  ...['package.json', 'index.cjs', 'index.mjs', 'index.d.ts', 'kcore.wasm', 'LICENSE', 'LICENSE-mlkem-native', 'README.md', 'CHANGELOG.md'],
+  ...['package.json', 'index.cjs', 'index.mjs', 'index.d.ts', 'kcore.wasm', 'LICENSE', 'LICENSE-mlkem-native',
+    'LICENSE-mldsa-native', 'LICENSE-openssl.txt', 'LICENSE-bearssl', 'NOTICE', 'README.md', 'CHANGELOG.md'],
   ...TARGETS.map((t) => `prebuilds/${t}/kcore.node`)
 ].map((f) => `package/${f}`))
 

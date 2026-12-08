@@ -8,12 +8,15 @@ export const {
   libraryPath,
   kcoreVersion,
   abiVersion,
+  fipsMode,
+  lastIndicator,
+  moduleInfo,
+  random,
   shake256,
-  chainsHex,
-  wotsAddress,
-  wotsAddressV2,
-  mlkemKeypair,
-  mlkemEncaps,
-  mlkemDecaps
+  mlkem1024,
+  mlkem768,
+  mldsa87,
+  aes256gcm,
+  advanced
 } = kcore
 export default kcore

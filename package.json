@@ -1,7 +1,7 @@
 {
   "name": "@wishknish/knishio-kcore",
-  "version": "0.2.1",
-  "description": "Node binding of kcore, the KnishIO shared crypto core (SHAKE256, WOTS+, ML-KEM-1024/768): N-API prebuilds with a WebAssembly fallback.",
+  "version": "0.5.0",
+  "description": "Node binding of Knish.IO Crypto Core (ML-KEM-1024/768 sealed messages, ML-DSA-87, AES-256-GCM, SHAKE256, WOTS+): N-API prebuilds with a WebAssembly fallback.",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
@@ -29,6 +29,10 @@
     "prebuilds/",
     "LICENSE",
     "LICENSE-mlkem-native",
+    "LICENSE-mldsa-native",
+    "LICENSE-openssl.txt",
+    "LICENSE-bearssl",
+    "NOTICE",
     "README.md",
     "CHANGELOG.md"
   ],

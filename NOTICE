@@ -15,3 +15,12 @@ mlkem-native (compiled into the bundled kcore from its git submodule external/ml
 
 mldsa-native (compiled into the bundled kcore from its git submodule external/mldsa-native)
   Licence: Apache-2.0 OR ISC OR MIT; see LICENSE-mldsa-native.
+
+OpenSSL 3.5.9 libcrypto (https://www.openssl.org/), statically linked
+  kcore's native static archives carry a trimmed libcrypto for AES-256-GCM; it is linked into
+  every prebuilds/<target>/kcore.node.
+  Licence: Apache-2.0; see LICENSE-openssl.txt.
+
+BearSSL (https://www.bearssl.org/), commit 7bea48e5e850ab4cafbe68d3765cdaba13a86d6f
+  AES-256-GCM in kcore.wasm (aes_ct, ghash_ctmul32).
+  Licence: MIT; see LICENSE-bearssl.

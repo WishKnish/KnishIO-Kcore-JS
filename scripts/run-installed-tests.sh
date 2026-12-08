@@ -3,9 +3,11 @@
 #
 # Installs the packed npm tarball into a fresh directory (with @noble/post-quantum for the ML-KEM
 # references; no lifecycle scripts) and runs test/kcore.test.mjs against the INSTALLED package, so
-# the result covers exactly what npm would deliver. KNISHIO_KCORE_BACKEND passes through from the
-# caller; KNISHIO_KCORE_EXPECT_BACKEND is set to <expect-backend>. POSIX sh: runs on Alpine too, and on
-# Windows runners under Git Bash (npm there needs Windows-style paths; cygpath converts).
+# the result covers exactly what npm would deliver. The tests also run examples/quickstart.mjs and
+# bin/kcore-cli.mjs (copied next to them, importing the installed package by name).
+# KNISHIO_KCORE_BACKEND passes through from the caller; KNISHIO_KCORE_EXPECT_BACKEND is set to
+# <expect-backend>. POSIX sh: runs on Alpine too, and on Windows runners under Git Bash (npm there
+# needs Windows-style paths; cygpath converts).
 set -eu
 
 if [ "$#" -ne 2 ]; then
@@ -22,7 +24,7 @@ fi
 dir=$base/kcore-pkg-test
 rm -rf "$dir"
 mkdir -p "$dir"
-cp -R "$here/test" "$dir/test"
+cp -R "$here/test" "$here/examples" "$here/bin" "$dir/"
 cd "$dir"
 npm init -y > /dev/null
 npm install "$tgz" @noble/post-quantum@0.7.1 --ignore-scripts --no-audit --no-fund > /dev/null
