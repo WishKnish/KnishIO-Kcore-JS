@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 WishKnish Corp.
 # build-addon.sh <target>
+# build-addon.sh --fips <fips-prefix> <outfile>
 #
 # Builds prebuilds/<target>/kcore.node from src/kcore_napi.c, statically linked against the kcore
-# static library that scripts/fetch-kcore.mjs put in vendor/<target>/. Node-API headers come from the
+# static library that scripts/fetch-kcore.mjs put in vendor/<target>/, OR (with --fips, Linux only)
+# builds a Node-API addon dynamically linked against an installed libkcore-fips.so.1 package for
+# loading via KNISHIO_KCORE_ADDON. Node-API headers come from the
 # pinned node-api-headers devDependency.
 #   linux-*            zig 0.16.0, the same targets and -mcpu as KnishIO-Crypto-Core's toolchains
 #   windows-x64        zig 0.16.0 (x86_64-windows-gnu); no node.exe import library: napi_* resolve at
@@ -17,7 +22,29 @@ set -euo pipefail
 
 fail() { echo "BUILD FAIL $*" >&2; exit 1; }
 
-[ "$#" -eq 1 ] || { echo "usage: build-addon.sh <target>" >&2; exit 2; }
+if [ "${1:-}" = "--fips" ]; then
+    [ "$#" -eq 3 ] || { echo "usage: build-addon.sh --fips <fips-prefix> <outfile>" >&2; exit 2; }
+    [ "$(uname -s)" = Linux ] || fail "--fips is Linux only"
+    fips_dir=$2
+    out=$3
+    cd "$(dirname "${BASH_SOURCE[0]}")/.."
+    headers=node_modules/node-api-headers
+    [ -f "$headers/include/node_api.h" ] || fail "node-api-headers is not installed (npm ci --ignore-scripts)"
+    [ -f "$fips_dir/include/kcore.h" ] || fail "$fips_dir/include/kcore.h missing"
+    [ -e "$fips_dir/lib/libkcore-fips.so" ] || [ -e "$fips_dir/lib/libkcore-fips.so.1" ] || fail "$fips_dir/lib/libkcore-fips.so missing"
+    fips_lib=$(cd "$fips_dir/lib" && pwd -P)
+    mkdir -p "$(dirname "$out")"
+    cc="${CC:-cc}"
+    "$cc" -std=c11 -O2 -Wall -Wextra -Werror -fvisibility=hidden -DNAPI_VERSION=8 -shared -fPIC \
+        -Wl,-z,undefs -Wl,--version-script=src/addon.map -Wl,-rpath,'$ORIGIN' -Wl,-rpath,"$fips_lib" \
+        -I "$headers/include" -I "$fips_dir/include" src/kcore_napi.c \
+        -L "$fips_lib" -lkcore-fips -o "$out"
+    [ -s "$out" ] || fail "no output for --fips"
+    echo "BUILD ok fips $out"
+    exit 0
+fi
+
+[ "$#" -eq 1 ] || { echo "usage: build-addon.sh <target> | build-addon.sh --fips <fips-prefix> <outfile>" >&2; exit 2; }
 target=$1
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 

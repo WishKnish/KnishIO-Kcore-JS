@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 // fetch-kcore.mjs [--pins <file>] [--from-dir <dir>] <target>... | all
 //
 // Downloads the kcore Release packages for the version in scripts/kcore-pins.json, checks each

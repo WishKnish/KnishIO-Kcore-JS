@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 WishKnish Corp.
 # run-installed-tests.sh <tgz> <expect-backend>
 #
 # Installs the packed npm tarball into a fresh directory (with @noble/post-quantum for the ML-KEM

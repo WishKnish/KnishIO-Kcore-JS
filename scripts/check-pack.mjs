@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 // check-pack.mjs <tgz>: the npm tarball must hold exactly the shipped files (the loaders, the types,
 // kcore.wasm, one kcore.node per target, LICENSE, the third-party licences of what the binaries contain
 // (LICENSE-mlkem-native, LICENSE-mldsa-native, LICENSE-openssl.txt for the prebuilds, LICENSE-bearssl for

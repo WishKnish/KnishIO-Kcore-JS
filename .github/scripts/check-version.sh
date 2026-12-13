@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 WishKnish Corp.
 #
 # Version consistency gate for the KnishIO kcore Node binding (@wishknish/knishio-kcore).
 #

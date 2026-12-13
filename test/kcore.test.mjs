@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 // Package tests (node --test). They run against whatever backend loaded; CI runs them once per
 // platform with KNISHIO_KCORE_EXPECT_BACKEND=napi and once with the WASM backend forced, so both
 // backends are held to the same references:
@@ -73,7 +75,11 @@ const assertRejected = (fn, message) => assertCode(fn, Error, 'KCORE_REJECTED', 
 // ---------------------------------------------------------------------------------------------
 // T6 introspection
 
-test('T6 the expected backend loaded: kcore 0.5.0, ABI 1, default build, no indicator', async () => {
+test('T6 the expected backend loaded: kcore 0.5.0, ABI 1, default build, no indicator', async (t) => {
+  if (process.env.KNISHIO_KCORE_TEST_FIPS === '1') {
+    t.skip('running under KNISHIO_KCORE_TEST_FIPS=1 (covered by test/fips.test.mjs)')
+    return
+  }
   const expected = process.env.KNISHIO_KCORE_EXPECT_BACKEND
   if (expected) assert.equal(kcore.backend, expected)
   assert.equal(kcore.kcoreVersion, '0.5.0')
@@ -93,6 +99,17 @@ test('T6 the expected backend loaded: kcore 0.5.0, ABI 1, default build, no indi
   for (const name of ['fipsMode', 'lastIndicator', 'moduleInfo', 'random', 'shake256', 'mlkem1024', 'mlkem768', 'mldsa87', 'aes256gcm', 'advanced']) {
     assert.equal(esm[name], kcore[name], `ESM export ${name}`)
   }
+})
+
+test('KNISHIO_KCORE_ADDON fails closed without falling back to WASM', () => {
+  const probe = 'try { require("@wishknish/knishio-kcore"); process.exit(2) } catch (e) { console.log(e.code); process.exit(0) }'
+  const res = spawnSync(process.execPath, ['-e', probe], {
+    cwd: join(HERE, '..'),
+    env: { ...process.env, KNISHIO_KCORE_ADDON: '/nonexistent/kcore-fips.node', KNISHIO_KCORE_BACKEND: 'auto' },
+    encoding: 'utf8'
+  })
+  assert.equal(res.status, 0, res.stderr)
+  assert.equal(res.stdout.trim(), 'KCORE_UNAVAILABLE')
 })
 
 test('the public surface is exactly the 0.5.0 contract (flat 0.4.0 names moved under advanced)', () => {

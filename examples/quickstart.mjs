@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 // Quick start: seal a message to an ML-KEM-1024 public key and open it, then sign it with ML-DSA-87
 // and verify the signature. Prints "ok".
 import { mlkem1024, mldsa87 } from '@wishknish/knishio-kcore'

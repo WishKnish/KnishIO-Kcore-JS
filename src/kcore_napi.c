@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 WishKnish Corp. */
 /*
  * N-API binding of kcore (Knish.IO Crypto Core), statically linked. One wrapper per kcore entry point;
  * Uint8Array (Buffer included) in, Buffer out. Argument checks throw before kcore runs; a kcore -1

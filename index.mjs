@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 // ESM entry: the CommonJS loader (index.cjs) does the work; native addons load through require.
 import { createRequire } from 'node:module'
 

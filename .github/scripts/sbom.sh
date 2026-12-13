@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 WishKnish Corp.
 # This repo's CycloneDX SBOM — one definition shared by ci, audit, publish and local runs.
 # Usage: bash .github/scripts/sbom.sh [OUT_DIR]   (default sbom-out)
 set -euo pipefail

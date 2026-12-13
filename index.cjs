@@ -1,8 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 'use strict'
 // @wishknish/knishio-kcore: Node binding of Knish.IO Crypto Core (kcore 0.5.0).
 //
 // Two backends with one internal interface and one set of error codes:
 //   napi  prebuilds/<target>/kcore.node, the C library statically linked into a Node-API addon
+//         (or an explicit Node-API addon path in KNISHIO_KCORE_ADDON, e.g. a libkcore-fips addon;
+//         setting KNISHIO_KCORE_ADDON refuses fallback to WASM)
 //   wasm  kcore.wasm, instantiated synchronously with exactly one import,
 //         wasi_snapshot_preview1.random_get, served from crypto.getRandomValues
 // KNISHIO_KCORE_BACKEND = auto (napi, then wasm) | napi | wasm, read once at load. When nothing loads,
@@ -60,9 +64,15 @@ function napiTarget () {
 }
 
 function loadNapi () {
-  const target = napiTarget()
-  if (target === null) throw new Error(`no prebuild for ${process.platform}-${process.arch}`)
-  const file = path.join(__dirname, 'prebuilds', target, 'kcore.node')
+  const override = process.env.KNISHIO_KCORE_ADDON
+  let file
+  if (override) {
+    file = path.resolve(override)
+  } else {
+    const target = napiTarget()
+    if (target === null) throw new Error(`no prebuild for ${process.platform}-${process.arch}`)
+    file = path.join(__dirname, 'prebuilds', target, 'kcore.node')
+  }
   const addon = require(file)
   if (addon.abiVersion() !== ABI_VERSION) throw new Error(`ABI version ${addon.abiVersion()}, expected ${ABI_VERSION}`)
   return { name: 'napi', file, impl: addon }
@@ -191,9 +201,20 @@ function loadWasm () {
 }
 
 function selectBackend () {
+  const override = process.env.KNISHIO_KCORE_ADDON
   const choice = (process.env.KNISHIO_KCORE_BACKEND || 'auto').toLowerCase()
   if (!['auto', 'napi', 'wasm'].includes(choice)) {
     throw codedError(Error, 'KCORE_UNAVAILABLE', `KNISHIO_KCORE_BACKEND must be auto, napi or wasm, got '${choice}'`)
+  }
+  if (override) {
+    if (choice === 'wasm') {
+      throw codedError(Error, 'KCORE_UNAVAILABLE', 'KNISHIO_KCORE_ADDON cannot be combined with KNISHIO_KCORE_BACKEND=wasm')
+    }
+    try {
+      return loadNapi()
+    } catch (e) {
+      throw codedError(Error, 'KCORE_UNAVAILABLE', `@wishknish/knishio-kcore: KNISHIO_KCORE_ADDON failed (${e && e.message})`)
+    }
   }
   const reasons = []
   for (const [name, load] of [['napi', loadNapi], ['wasm', loadWasm]]) {

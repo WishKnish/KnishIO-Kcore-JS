@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 WishKnish Corp.
 // kcore-cli.mjs: the JS lane of the cross-binding matrix (scripts/crypto-core-matrix.sh in the
 // KnishIOClientSDK monorepo). Never part of the npm package. The backend follows
 // KNISHIO_KCORE_BACKEND (napi | wasm), so the matrix runs this file once per backend.
