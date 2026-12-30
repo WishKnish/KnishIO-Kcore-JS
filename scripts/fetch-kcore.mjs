@@ -6,8 +6,12 @@
 // Downloads the kcore Release packages for the version in scripts/kcore-pins.json, checks each
 // tarball against its sha256 pin (`targets`), and checks every member it extracts (include/kcore.h,
 // the target's member from `members`, and the third-party licence files) against the package's own
-// SHAKE256SUMS. Copies include/kcore.h and the member to vendor/<target>/; for wasm32 the module is
-// also copied to ./kcore.wasm. The licence files go to the package root: LICENSE-mlkem-native and
+// SHAKE256SUMS. kcore.wasm must also match `memberSha256.wasm32`: its sha256 and the archive pin it was
+// taken from, so a checkout's git-ignored kcore.wasm can be checked without the archive. After a new
+// wasm32 archive pin, the pinned fetch fails with the value to record there.
+//
+// Copies include/kcore.h and the member to vendor/<target>/; for wasm32 the module is also copied to
+// ./kcore.wasm. The licence files go to the package root: LICENSE-mlkem-native and
 // LICENSE-mldsa-native from every package, LICENSE-openssl.txt from a native one (the OpenSSL
 // libcrypto inside the static archive) and LICENSE-bearssl from wasm32.
 //
@@ -93,6 +97,13 @@ try {
         if (!listed.has(file)) fail(`${name}: ${file} is not listed in SHAKE256SUMS`)
         if (listed.get(file) !== digest('shake256', readFileSync(join(pkg, file)), { outputLength: 32 })) {
           fail(`shake256 ${name}/${file}`)
+        }
+      }
+      if (target === 'wasm32' && !fromDir) {
+        const pinned = pins.memberSha256?.wasm32
+        const actual = { archive: pins.targets.wasm32.sha256, sha256: digest('sha256', readFileSync(join(pkg, member))) }
+        if (pinned?.archive !== actual.archive || pinned?.sha256 !== actual.sha256) {
+          fail(`${pinsPath}: memberSha256.wasm32 must be ${JSON.stringify(actual)} for the pinned archive`)
         }
       }
       const base = join(ROOT, 'vendor', target)

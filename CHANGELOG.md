@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/kcore-pins.json` records the sha256 of `kcore.wasm` itself (`memberSha256.wasm32`), next to
+  the pin of the release archive it comes from. `scripts/fetch-kcore.mjs` checks both, so a missing or
+  outdated `kcore.wasm` in a checkout can be recognised without the archive.
+
 ## [0.5.0] — 2026-12-08
 
 ### Added

@@ -18,5 +18,11 @@
     "darwin-universal": {"sha256": "d16927ad2354f720c57ab49ecd226f9b2380dbabc3ad5089f0441d9d15fc521f"},
     "windows-x64":      {"sha256": "f9b2309b5eb4d94403a72f731c5fb54fa46eacf8d92439bbd03f85cdd789e40a"},
     "wasm32":           {"sha256": "4b18907e0f3121bbb0ebc8024876cf9308875b3b178d0111250f650f75c44dda"}
+  },
+  "memberSha256": {
+    "wasm32": {
+      "archive": "4b18907e0f3121bbb0ebc8024876cf9308875b3b178d0111250f650f75c44dda",
+      "sha256": "1aefe50bcf132991b10a04909aa8319f209edf642c031063d01ba2b32ebeab3f"
+    }
   }
 }
